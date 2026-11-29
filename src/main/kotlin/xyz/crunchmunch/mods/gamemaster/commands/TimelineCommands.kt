@@ -3,6 +3,8 @@ package xyz.crunchmunch.mods.gamemaster.commands
 import com.mojang.brigadier.arguments.StringArgumentType
 import de.phyrone.brig.wrapper.DSLCommandNode
 import de.phyrone.brig.wrapper.executesNoResult
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.withLock
 import net.minecraft.ChatFormatting
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.ResourceKeyArgument
@@ -223,7 +225,11 @@ fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
                             return@executesNoResult
                         }
 
-                        context.skipCategory(category)
+                        runBlocking {
+                            context.lock.withLock {
+                                context.skipCategory(category)
+                            }
+                        }
                         sendSuccess(Component.literal("Skipping category $category once we get to it."))
                     }
                 }
@@ -264,7 +270,11 @@ fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
                             return@executesNoResult
                         }
 
-                        context.pushCategory(category)
+                        runBlocking {
+                            context.lock.withLock {
+                                context.pushCategory(category)
+                            }
+                        }
                         sendSuccess(Component.literal("Rewinding category $category."))
                     }
                 }

@@ -1,6 +1,7 @@
 package xyz.crunchmunch.mods.gamemaster.game.timeline
 
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.withLock
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries
 import net.minecraft.ChatFormatting
 import net.minecraft.core.Registry
@@ -59,17 +60,21 @@ object TimelineManager {
                     try {
                         context.checkPause()
 
-                        if (context.remainingKeypoints.isEmpty()) {
-                            context.popKeypoints()
-                            continue
-                        }
+                        val keypoint = context.lock.withLock {
+                            if (context.remainingKeypoints.isEmpty()) {
+                                context.popKeypoints()
+                                continue
+                            }
 
-                        val keypoint = context.remainingKeypoints.peek()
+                            context.remainingKeypoints.peek()
+                        }
 
                         if (!context.skippedKeypoints.contains(keypoint)) {
                             if (context.timeline.type == Timeline.Type.CONFIRMATIONAL) {
                                 val awaitKeypoint = AwaitGameMasterKeypoint(Component.empty())
-                                context.remainingKeypoints.addFirst(awaitKeypoint)
+                                context.lock.withLock {
+                                    context.remainingKeypoints.addFirst(awaitKeypoint)
+                                }
                                 awaitKeypoint.execute(context)
                             }
 
@@ -77,6 +82,8 @@ object TimelineManager {
                         }
 
                         context.remainingKeypoints.pop()
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         context.pause()
                         GameMaster.logger.error("An error occurred in timeline ${key.identifier()}!", e)

@@ -1,11 +1,11 @@
 package xyz.crunchmunch.mods.gamemaster.game.timeline
 
-import com.google.common.collect.Queues
 import it.unimi.dsi.fastutil.Stack
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
 import net.minecraft.network.chat.Component
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
@@ -15,6 +15,7 @@ import xyz.crunchmunch.mods.gamemaster.game.timeline.keypoints.MultiKeypointHold
 import xyz.crunchmunch.mods.gamemaster.game.timeline.keypoints.TimelineKeypoint
 import xyz.crunchmunch.mods.gamemaster.game.timeline.keypoints.timeline.CategorizeTimelineKeypoint
 import java.util.*
+import java.util.concurrent.ConcurrentLinkedDeque
 
 data class TimelineContext(
     val server: MinecraftServer,
@@ -26,6 +27,8 @@ data class TimelineContext(
     private val channels: MutableList<Channel<Unit>> = Collections.synchronizedList(mutableListOf())
 
     private val isActive = atomic(true)
+
+    val lock = Mutex(false)
 
     val isRunning: Boolean
         get() = this.isActive.value
@@ -64,7 +67,7 @@ data class TimelineContext(
     fun isPaused(): Boolean = this.isPaused.value
 
     fun pushNewKeypoints() {
-        this.keypointsQueue.push(Queues.synchronizedDeque(Queues.newArrayDeque()))
+        this.keypointsQueue.push(ConcurrentLinkedDeque())
     }
 
     fun popKeypoints() {
