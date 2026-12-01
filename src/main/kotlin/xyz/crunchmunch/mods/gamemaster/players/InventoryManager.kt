@@ -19,6 +19,7 @@ import xyz.crunchmunch.mods.gamemaster.GameMaster
 import xyz.crunchmunch.mods.gamemaster.mixin.accessors.LivingEntityAccessor
 import java.nio.file.StandardOpenOption
 import java.util.*
+import java.util.function.Predicate
 import kotlin.io.path.*
 
 object InventoryManager {
@@ -69,6 +70,28 @@ object InventoryManager {
             .orThrow
 
         existingStoredPath.writeText(data.toString(), options = arrayOf(StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE, StandardOpenOption.CREATE))
+    }
+
+    @JvmStatic
+    fun countSlots(player: ServerPlayer, predicate: Predicate<ItemStack>): Int {
+        var count = 0
+
+        for (stack in player.inventory) {
+            if (predicate.test(stack))
+                count += stack.count
+        }
+
+        player.inventoryMenu.carried.let { stack ->
+            if (predicate.test(stack))
+                count += stack.count
+        }
+
+        for (stack in player.inventoryMenu.craftSlots) {
+            if (predicate.test(stack))
+                count += stack.count
+        }
+
+        return count
     }
 
     /**
