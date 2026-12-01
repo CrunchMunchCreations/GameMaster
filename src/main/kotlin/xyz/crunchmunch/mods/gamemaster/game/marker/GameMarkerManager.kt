@@ -151,6 +151,21 @@ object GameMarkerManager {
         }
     }
 
+    fun refreshGameMarker(entity: Entity) {
+        val markerToUnload = this.getMarkerOfEntity(entity) ?: return
+        markerToUnload.entityUnloaded()
+        this.trackedGameMarkers.remove(markerToUnload)
+
+        if (gameMarkerEntityPredicate.test(entity) && !entity.customData.isEmpty) {
+            synchronized(gameMarkers) {
+                if (gameMarkers.any { it.entity.uuid == entity.uuid })
+                    return
+            }
+
+            tryLoadMarker<GameMarker<Any>, Any>(entity, entity.level() as ServerLevel)
+        }
+    }
+
     fun loadNewGameMarkers(): Pair<List<GameMarker<*>>, Int> {
         val loadedMarkers = mutableListOf<GameMarker<*>>()
         var totalUnloaded = 0

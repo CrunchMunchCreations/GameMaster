@@ -65,6 +65,23 @@ fun DSLCommandNode<CommandSourceStack>.gameMarkerCommands(buildCtx: CommandBuild
                 }
             }
 
+            argument("entity", EntityArgument.entities()) {
+                executes { ctx ->
+                    val resetMarkers = EntityArgument.getEntities(ctx, "entity")
+                    var total = 0
+
+                    for (marker in resetMarkers) {
+                        if (GameMarkerManager.isGameMarker(marker)) {
+                            GameMarkerManager.refreshGameMarker(marker)
+                            total++
+                        }
+                    }
+
+                    sendSystemMessage(Component.literal("Refreshed $total game markers."))
+                    total
+                }
+            }
+
             executesNoResult { ctx ->
                 val currentMarkers = GameMarkerManager.gameMarkers.toList()
                 GameMarkerManager.refreshGameMarkers(level)
