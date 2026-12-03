@@ -3,7 +3,7 @@ package xyz.crunchmunch.mods.gamemaster.game.timeline.keypoints
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
-import kotlinx.coroutines.delay
+import xyz.crunchmunch.mods.gamemaster.GameMaster.Companion.serverDelay
 import xyz.crunchmunch.mods.gamemaster.game.timeline.TimelineContext
 import xyz.crunchmunch.mods.gamemaster.utils.GameMasterCodecs
 import xyz.crunchmunch.mods.gamemaster.utils.getTimeString
@@ -17,7 +17,7 @@ class WaitTimeKeypoint(val duration: Duration, val showCountdown: Boolean = true
             context.gameManager.countdownManager.startCountdown(this.duration.ticks)
         }
 
-        delay(this.duration)
+        serverDelay(this.duration)
     }
 
     override fun toString(): String = "Wait (${duration.getTimeString(true)})"

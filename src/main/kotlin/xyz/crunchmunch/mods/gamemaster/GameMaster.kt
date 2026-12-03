@@ -1,9 +1,12 @@
 package xyz.crunchmunch.mods.gamemaster
 
 import de.phyrone.brig.wrapper.literal
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.runBlocking
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.resources.Identifier
 import net.minecraft.server.MinecraftServer
@@ -21,7 +24,10 @@ import xyz.crunchmunch.mods.gamemaster.game.timeline.prerequisite.GameMasterPrer
 import xyz.crunchmunch.mods.gamemaster.server.GameMasterNotificationService
 import xyz.crunchmunch.mods.gamemaster.server.camera.CameraManager
 import xyz.crunchmunch.mods.gamemaster.server.camera.cameraCommands
+import xyz.crunchmunch.mods.gamemaster.utils.ticks
 import java.nio.file.Path
+import java.util.concurrent.ConcurrentLinkedDeque
+import kotlin.time.Duration
 
 // A more common variant of the minigame system used in Chrunchy Christmas for being used
 // with other projects, without forcing a "dependency" on Chrunchy Christmas' central management
@@ -58,6 +64,15 @@ class GameMaster : ModInitializer {
                 timelineCommands()
             }
         }
+
+        ServerTickEvents.END_SERVER_TICK.register { server ->
+            for (task in serverTickTasks) {
+                if (task.ticks-- <= 0) {
+                    task.onComplete()
+                    serverTickTasks.remove(task)
+                }
+            }
+        }
     }
 
     companion object {
@@ -76,6 +91,24 @@ class GameMaster : ModInitializer {
         @JvmStatic
         fun id(path: String): Identifier {
             return Identifier.fromNamespaceAndPath(MOD_ID, path)
+        }
+
+        private data class ServerTickTask(
+            var ticks: Int, val onComplete: () -> Unit,
+        )
+
+        private val serverTickTasks = ConcurrentLinkedDeque<ServerTickTask>()
+
+        suspend fun serverDelay(duration: Duration) {
+            val channel = Channel<Unit>()
+
+            this.serverTickTasks += ServerTickTask(duration.ticks) {
+                runBlocking {
+                    channel.send(Unit)
+                }
+            }
+
+            channel.receive()
         }
     }
 }
