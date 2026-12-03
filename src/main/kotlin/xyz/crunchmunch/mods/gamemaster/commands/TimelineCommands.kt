@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component
 import xyz.crunchmunch.mods.gamemaster.GameMasterAttachments
 import xyz.crunchmunch.mods.gamemaster.GameMasterRegistryKeys
 import xyz.crunchmunch.mods.gamemaster.game.timeline.TimelineManager
+import xyz.crunchmunch.mods.gamemaster.game.timeline.keypoints.AwaitGameMasterKeypoint
 import xyz.crunchmunch.mods.gamemaster.utils.DynamicCommandExceptions
 import xyz.crunchmunch.mods.gamemaster.utils.sendSuccess
 
@@ -272,9 +273,12 @@ fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
 
                         runBlocking {
                             context.lock.withLock {
+                                (context.remainingKeypoints.firstOrNull() as? AwaitGameMasterKeypoint)
+                                    ?.channel?.send(null)
                                 context.pushCategory(category)
                             }
                         }
+
                         sendSuccess(Component.literal("Rewinding category $category."))
                     }
                 }

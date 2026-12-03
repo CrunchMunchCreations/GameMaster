@@ -14,7 +14,7 @@ import xyz.crunchmunch.mods.gamemaster.game.timeline.TimelineContext
 import xyz.crunchmunch.mods.gamemaster.utils.playNotifySound
 
 class AwaitGameMasterKeypoint(val message: Component) : TimelineKeypoint<AwaitGameMasterKeypoint>(GameMasterKeypoints.AWAIT_GAMEMASTER) {
-    val channel = Channel<ServerPlayer>()
+    val channel = Channel<ServerPlayer?>()
 
     override suspend fun execute(context: TimelineContext) {
         context.broadcastToGameMasters { player ->
@@ -42,9 +42,14 @@ class AwaitGameMasterKeypoint(val message: Component) : TimelineKeypoint<AwaitGa
 
         context.broadcastToGameMasters { player ->
             player.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.UI, 0.75f, 1f)
-            player.sendSystemMessage(Component.literal("[GameMaster] Timeline proceeding, approved by ")
-                .append(approver.displayName ?: approver.name)
-                .append("."), false)
+
+            if (approver != null) {
+                player.sendSystemMessage(Component.literal("[GameMaster] Timeline proceeding, approved by ")
+                    .append(approver.displayName ?: approver.name)
+                    .append("."), false)
+            } else {
+                player.sendSystemMessage(Component.literal("[GameMaster] Timeline was overwritten, GameMaster await cancelled."))
+            }
         }
 
         context.root.resume()
