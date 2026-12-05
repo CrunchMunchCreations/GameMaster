@@ -208,7 +208,7 @@ object GameMarkerManager {
      */
     fun <M : GameMarker<D>, D : Any> getMarkersByType(type: GameMarkerType<M, D>): Collection<M> {
         synchronized(this.gameMarkers) {
-            return this.gameMarkers.filter { it.type == type } as Collection<M>
+            return this.gameMarkers.filter { it.type === type } as Collection<M>
         }
     }
 
