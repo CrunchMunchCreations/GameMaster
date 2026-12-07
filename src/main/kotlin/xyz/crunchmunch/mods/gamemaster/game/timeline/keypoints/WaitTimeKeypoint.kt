@@ -20,6 +20,9 @@ class WaitTimeKeypoint(val duration: Duration, val showCountdown: Boolean = true
         serverDelay(this.duration)
     }
 
+    override val estimatedRuntime: Duration
+        get() = this.duration
+
     override fun toString(): String = "Wait (${duration.getTimeString(true)})"
 
     companion object {

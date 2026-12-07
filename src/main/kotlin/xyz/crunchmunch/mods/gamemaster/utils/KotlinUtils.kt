@@ -42,6 +42,7 @@ import org.joml.Vector3fc
 import xyz.crunchmunch.mods.gamemaster.mixin.accessors.DisplayAccessor
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 fun Long.zeroPad(): String {
     return if (this <= 9)
@@ -57,6 +58,18 @@ fun Int.toThString(): String {
         3 -> "rd"
         else -> "th"
     }
+}
+
+fun Collection<Duration>.sum(): Duration {
+    var current = 0.seconds
+    if (this.isEmpty())
+        return current
+
+    for (duration in this) {
+        current += duration
+    }
+
+    return current
 }
 
 public inline val Duration.ticks: Int get() = (this.inWholeMilliseconds / 50).toInt()

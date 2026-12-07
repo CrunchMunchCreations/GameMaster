@@ -5,6 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import net.minecraft.util.StringRepresentable
 import xyz.crunchmunch.mods.gamemaster.game.timeline.keypoints.TimelineKeypoint
 import xyz.crunchmunch.mods.gamemaster.game.timeline.prerequisite.TimelinePrerequisite
+import xyz.crunchmunch.mods.gamemaster.utils.sum
+import kotlin.time.Duration
 
 /**
  * A timeline represents a sequence of events that can occur over a period of time, which also runs independently of the
@@ -17,6 +19,9 @@ data class Timeline(
     val prerequisites: List<TimelinePrerequisite> = listOf(),
     val type: Type = Type.CONTINUOUS
 ) {
+    val estimatedRuntime: Duration
+        get() = this.keypoints.map { it.estimatedRuntime }.sum()
+
     companion object {
         val CODEC: Codec<Timeline> = RecordCodecBuilder.create { instance ->
             instance.group(

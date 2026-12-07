@@ -14,6 +14,7 @@ import xyz.crunchmunch.mods.gamemaster.GameMasterRegistryKeys
 import xyz.crunchmunch.mods.gamemaster.game.timeline.TimelineManager
 import xyz.crunchmunch.mods.gamemaster.game.timeline.keypoints.AwaitGameMasterKeypoint
 import xyz.crunchmunch.mods.gamemaster.utils.DynamicCommandExceptions
+import xyz.crunchmunch.mods.gamemaster.utils.getTimeString
 import xyz.crunchmunch.mods.gamemaster.utils.sendSuccess
 
 fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
@@ -89,6 +90,64 @@ fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
                     } else {
                         sendFailure(Component.literal("This timeline is not paused!"))
                     }
+                }
+            }
+        }
+
+        literal("info") {
+            argument("id", ResourceKeyArgument.key(GameMasterRegistryKeys.TIMELINE)) {
+                executesNoResult { ctx ->
+                    val key = ResourceKeyArgument.getRegistryKey(ctx, "id", GameMasterRegistryKeys.TIMELINE, DynamicCommandExceptions.RESOURCE_KEY)
+                    val context = TimelineManager.getContext(key)
+                    val timeline = registryAccess().getOrThrow(key)
+
+                    sendSystemMessage(Component.empty()
+                        .append(Component.literal("Timeline: ").withStyle(ChatFormatting.BOLD))
+                        .append("${key.identifier()}")
+                    )
+
+                    sendSystemMessage(Component.empty()
+                        .append(" - Estimated Runtime: ")
+                        .append(Component.literal(timeline.value().estimatedRuntime.getTimeString())
+                            .withStyle(ChatFormatting.YELLOW)))
+
+                    if (context == null) {
+                        sendSystemMessage(Component.empty()
+                            .append(" - Status:")
+                            .append(Component.literal(" Inactive").withStyle(ChatFormatting.DARK_RED))
+                        )
+
+                        sendSystemMessage(Component.literal(" - Prerequisites:"))
+
+                        for (prerequisite in timeline.value().prerequisites) {
+                            val prefix = if (prerequisite.meetsPrerequisite(server))
+                                Component.literal("✓").withStyle(ChatFormatting.GREEN)
+                            else
+                                Component.literal("✗").withStyle(ChatFormatting.RED)
+
+                            sendSystemMessage(Component.empty()
+                                .append(prefix)
+                                .append(" - ")
+                                .append("$prerequisite")
+                            )
+                        }
+
+                        return@executesNoResult
+                    }
+
+                    sendSystemMessage(Component.empty()
+                        .append(" - Status: ")
+                        .apply {
+                            if (context.isRunning) {
+                                if (context.isPaused())
+                                    append(Component.literal("Paused").withStyle(ChatFormatting.RED))
+                                else
+                                    append(Component.literal("Active").withStyle(ChatFormatting.GREEN))
+                            } else {
+                                append(Component.literal("Stopped/Stopping").withStyle(ChatFormatting.RED))
+                            }
+                        }
+                    )
                 }
             }
         }

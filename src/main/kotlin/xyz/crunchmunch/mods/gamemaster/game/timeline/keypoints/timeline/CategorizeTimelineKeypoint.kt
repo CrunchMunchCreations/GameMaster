@@ -6,6 +6,8 @@ import xyz.crunchmunch.mods.gamemaster.game.timeline.TimelineContext
 import xyz.crunchmunch.mods.gamemaster.game.timeline.keypoints.GameMasterKeypoints
 import xyz.crunchmunch.mods.gamemaster.game.timeline.keypoints.MultiKeypointHolder
 import xyz.crunchmunch.mods.gamemaster.game.timeline.keypoints.TimelineKeypoint
+import xyz.crunchmunch.mods.gamemaster.utils.sum
+import kotlin.time.Duration
 
 /**
  * Basically, runs a timeline within itself, additionally allowing said timeline to be cancelled and rewound at will.
@@ -16,6 +18,9 @@ class CategorizeTimelineKeypoint(val category: String, override val keypoints: L
         context.pushNewKeypoints()
         context.remainingKeypoints.addAll(this.keypoints)
     }
+
+    override val estimatedRuntime: Duration
+        get() = this.keypoints.map { it.estimatedRuntime }.sum()
 
     override fun toString(): String = "Categorize ($category, ${keypoints.size} keypoints)"
 

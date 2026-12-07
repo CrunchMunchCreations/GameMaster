@@ -8,6 +8,8 @@ import net.minecraft.network.chat.ComponentSerialization
 import xyz.crunchmunch.mods.gamemaster.game.timeline.TimelineContext
 import xyz.crunchmunch.mods.gamemaster.utils.sendTitle
 import xyz.crunchmunch.mods.gamemaster.utils.setTitleAnimationTimes
+import xyz.crunchmunch.mods.gamemaster.utils.ticks
+import kotlin.time.Duration
 
 data class TitleKeypoint(
     val title: Component = Component.empty(),
@@ -22,6 +24,9 @@ data class TitleKeypoint(
             player.sendTitle(title, subtitle)
         }
     }
+
+    override val estimatedRuntime: Duration
+        get() = (fadeIn + sustain + fadeOut).ticks
 
     companion object {
         @JvmField val CODEC: MapCodec<TitleKeypoint> = RecordCodecBuilder.mapCodec { instance ->

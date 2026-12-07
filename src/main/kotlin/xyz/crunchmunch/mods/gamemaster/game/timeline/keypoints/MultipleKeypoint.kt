@@ -5,6 +5,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import xyz.crunchmunch.mods.gamemaster.game.timeline.TimelineContext
 import xyz.crunchmunch.mods.gamemaster.game.timeline.TimelineManager
+import xyz.crunchmunch.mods.gamemaster.utils.sum
+import kotlin.time.Duration
 
 /**
  * A timeline keypoint that is designed to run multiple keypoints in the exact same tick.
@@ -17,6 +19,9 @@ class MultipleKeypoint(override val keypoints: List<TimelineKeypoint<*>>) : Time
             }
         }.awaitAll()
     }
+
+    override val estimatedRuntime: Duration
+        get() = keypoints.map { it.estimatedRuntime }.sum()
 
     override fun toString(): String = "Multiple (${keypoints.joinToString(", ")})"
 

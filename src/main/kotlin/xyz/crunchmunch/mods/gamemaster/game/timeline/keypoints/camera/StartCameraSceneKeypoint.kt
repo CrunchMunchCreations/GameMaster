@@ -10,6 +10,8 @@ import xyz.crunchmunch.mods.gamemaster.game.timeline.keypoints.GameMasterKeypoin
 import xyz.crunchmunch.mods.gamemaster.game.timeline.keypoints.TimelineKeypoint
 import xyz.crunchmunch.mods.gamemaster.server.camera.CameraManager
 import xyz.crunchmunch.mods.gamemaster.server.camera.CameraScene
+import xyz.crunchmunch.mods.gamemaster.utils.ticks
+import kotlin.time.Duration
 
 data class StartCameraSceneKeypoint(
     val scene: Holder<CameraScene>,
@@ -17,6 +19,9 @@ data class StartCameraSceneKeypoint(
     override suspend fun execute(context: TimelineContext) {
         CameraManager.startAndAwaitScene(context.server, this.scene.value(), context.server.playerList.players)
     }
+
+    override val estimatedRuntime: Duration
+        get() = this.scene.value().keyframes.keySet().max().ticks
 
     companion object {
         @JvmField val CODEC: MapCodec<StartCameraSceneKeypoint> = RecordCodecBuilder.mapCodec { instance ->
