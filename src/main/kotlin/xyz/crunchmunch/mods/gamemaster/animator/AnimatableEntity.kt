@@ -68,6 +68,10 @@ abstract class AnimatableEntity<T : LivingEntity>(val type: AnimatableEntityType
         }
     }
 
+    protected open fun copyRotation(): Float {
+        return this.baseEntity.yRot
+    }
+
     open fun tick() {
         if (!this.animatable.isEntityLoaded()) {
             if (this.baseEntity.hasAttached(GameMasterAttachments.HAS_PASSENGERS) && this.baseEntity.passengers.isEmpty())
@@ -76,7 +80,7 @@ abstract class AnimatableEntity<T : LivingEntity>(val type: AnimatableEntityType
             this.tryLoadEntity()
         }
 
-        this.animatable.rootDisplay.yRot = this.baseEntity.yRot
+        this.animatable.rootDisplay.yRot = copyRotation()
         this.animatable.tick()
 
         if (this.enableHeadRotation) {
