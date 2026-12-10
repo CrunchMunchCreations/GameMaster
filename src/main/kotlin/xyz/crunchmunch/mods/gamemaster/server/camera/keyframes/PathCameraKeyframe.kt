@@ -35,8 +35,9 @@ data class PathCameraKeyframe(
                 context.camera.posRotInterpolationDuration = remainingTicks
 
                 // forcefully sync the entity data IMMEDIATELY. otherwise it will use whatever it was earlier.
+                val values = context.camera.entityData.nonDefaultValues ?: emptyList()
                 for (player in PlayerLookup.tracking(context.camera)) {
-                    player.connection.send(ClientboundSetEntityDataPacket(context.camera.id, context.camera.entityData.packDirty() ?: emptyList()))
+                    player.connection.send(ClientboundSetEntityDataPacket(context.camera.id, values))
                 }
 
                 val delta = remainingTicks / (this.sustainTicks - context.currentFrameTick).toDouble() // this was annoying to figure out.

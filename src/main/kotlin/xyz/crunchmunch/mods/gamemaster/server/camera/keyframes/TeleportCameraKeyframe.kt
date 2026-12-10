@@ -18,8 +18,9 @@ data class TeleportCameraKeyframe(val to: PositionAndRotation) : CameraKeyframe 
         context.camera.posRotInterpolationDuration = 0
 
         // forcefully sync the entity data IMMEDIATELY. otherwise it will just interpolate.
+        val values = context.camera.entityData.nonDefaultValues ?: emptyList()
         for (player in PlayerLookup.tracking(context.camera)) {
-            player.connection.send(ClientboundSetEntityDataPacket(context.camera.id, context.camera.entityData.packDirty() ?: emptyList()))
+            player.connection.send(ClientboundSetEntityDataPacket(context.camera.id, values))
         }
 
         for (player in context.activePlayers) {
