@@ -2,7 +2,6 @@ package xyz.crunchmunch.mods.gamemaster.server.camera.keyframes
 
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup
 import net.minecraft.core.PositionAndRotation
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket
 import net.minecraft.util.ExtraCodecs
@@ -35,7 +34,7 @@ data class PathCameraKeyframe(
                 context.camera.posRotInterpolationDuration = remainingTicks
 
                 // forcefully sync the entity data IMMEDIATELY. otherwise it will use whatever it was earlier.
-                for (player in PlayerLookup.tracking(context.camera)) {
+                for (player in context.activePlayers) {
                     player.connection.send(ClientboundSetEntityDataPacket(context.camera.id, context.camera.entityData.packDirty() ?: emptyList()))
                 }
 
