@@ -149,6 +149,10 @@ object GameMasterCodecs {
         return this.listOf().xmap({ it.toMutableList() }, Function.identity())
     }
 
+    fun <T> Codec<T>.setOf(): Codec<Set<T>> {
+        return this.listOf().xmap({ it.toSet() }, { it.toList() })
+    }
+
     fun <K, V> multimap(keyCodec: Codec<K>, elementCodec: Codec<V>): Codec<Multimap<K, V>> {
         return Codec.unboundedMap(keyCodec, elementCodec.listOf())
             .xmap({ map ->

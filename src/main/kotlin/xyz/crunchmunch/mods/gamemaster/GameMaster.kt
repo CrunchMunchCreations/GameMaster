@@ -62,6 +62,7 @@ class GameMaster : ModInitializer {
                 animatorCommands(buildContext)
                 cameraCommands()
                 timelineCommands()
+                visibilityCommands()
             }
         }
 

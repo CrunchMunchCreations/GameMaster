@@ -1,32 +1,35 @@
 {
-  "required": true,
-  "minVersion": "0.8",
-  "package": "xyz.crunchmunch.mods.gamemaster.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "mixins": [
-    "accessors.AvatarAccessor",
-    "accessors.DisplayAccessor",
-    "accessors.LivingEntityAccessor",
-    "animatable.EntityMixin",
-    "devtools.ClientboundResourcePackPushPacketMixin",
-    "devtools.MobAccessor",
-    "devtools.PathMixin",
-    "devtools.SharedConstantsMixin",
-    "devtools.debug.CommandsMixin",
-    "devtools.debug.ConnectionMixin",
-    "dialogs.ServerCommonPacketListenerImplMixin",
-    "events.CraftingMenuMixin",
-    "events.ItemEntityMixin",
-    "events.LivingEntityMixin",
-    "events.ResultSlotMixin",
-    "events.ServerPlayerMixin"
-  ],
-  "injectors": {
-    "defaultRequire": 1
-  },
-  "client": [
-    "devtools.MinecraftMixin",
-    "devtools.debug.HudMixin"
-  ],
-  "plugin": "xyz.crunchmunch.mods.gamemaster.GameMasterMixinPlugin"
+    "required": true,
+    "minVersion": "0.8",
+    "package": "xyz.crunchmunch.mods.gamemaster.mixin",
+    "compatibilityLevel": "JAVA_21",
+    "mixins": [
+        "accessors.AvatarAccessor",
+        "accessors.DisplayAccessor",
+        "accessors.LivingEntityAccessor",
+        "animatable.EntityMixin",
+        "devtools.ClientboundResourcePackPushPacketMixin",
+        "devtools.MobAccessor",
+        "devtools.PathMixin",
+        "devtools.SharedConstantsMixin",
+        "devtools.debug.CommandsMixin",
+        "devtools.debug.ConnectionMixin",
+        "dialogs.ServerCommonPacketListenerImplMixin",
+        "events.CraftingMenuMixin",
+        "events.ItemEntityMixin",
+        "events.LivingEntityMixin",
+        "events.ResultSlotMixin",
+        "events.ServerPlayerMixin",
+        "visibility.ChunkMapAccessor",
+        "visibility.ServerEntityMixin",
+        "visibility.TrackedEntityAccessor"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    },
+    "client": [
+        "devtools.MinecraftMixin",
+        "devtools.debug.HudMixin"
+    ],
+    "plugin": "xyz.crunchmunch.mods.gamemaster.GameMasterMixinPlugin"
 }
