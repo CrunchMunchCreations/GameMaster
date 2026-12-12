@@ -22,7 +22,7 @@ public abstract class ServerEntityMixin {
     private void gamemaster$checkIsEntityVisibleTo(ServerPlayer player, CallbackInfo ci) {
         var entitiesCanView = this.entity.getAttached(GameMasterAttachments.ENTITIES_CAN_VIEW);
         if (entitiesCanView != null && !entitiesCanView.isEmpty()) {
-            if (entitiesCanView.contains(player.getUUID()))
+            if (!entitiesCanView.contains(player.getUUID()))
                 ci.cancel();
         }
     }
