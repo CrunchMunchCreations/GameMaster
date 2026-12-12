@@ -25,6 +25,8 @@ fun DSLCommandNode<CommandSourceStack>.visibilityCommands() {
                         val chunkMap = (entity.level() as ServerLevel).chunkSource.chunkMap
                         val serverEntity = ((chunkMap as ChunkMapAccessor).`gamemaster$getEntityMap`().get(entity.id) as TrackedEntityAccessor).`gamemaster$getServerEntity`()
 
+                        entity.setAttached(GameMasterAttachments.ENTITIES_CAN_VIEW, addedSet)
+
                         if (originalSet.isEmpty() && addedSet.isNotEmpty()) {
                             for (player in ctx.source.server.playerList.players) {
                                 serverEntity.removePairing(player)
@@ -36,8 +38,6 @@ fun DSLCommandNode<CommandSourceStack>.visibilityCommands() {
                         }
 
                         ctx.source.sendSystemMessage(Component.literal("Made entity ").append(entity.displayName).append(" visible to only ${addedSet.size} players."))
-
-                        entity.setAttached(GameMasterAttachments.ENTITIES_CAN_VIEW, addedSet)
                     }
                 }
             }
@@ -54,6 +54,8 @@ fun DSLCommandNode<CommandSourceStack>.visibilityCommands() {
                         val chunkMap = (entity.level() as ServerLevel).chunkSource.chunkMap
                         val serverEntity = ((chunkMap as ChunkMapAccessor).`gamemaster$getEntityMap`().get(entity.id) as TrackedEntityAccessor).`gamemaster$getServerEntity`()
 
+                        entity.setAttached(GameMasterAttachments.ENTITIES_CAN_VIEW, removedSet)
+
                         if (players.isNotEmpty()) {
                             for (player in players) {
                                 serverEntity.removePairing(player)
@@ -67,8 +69,6 @@ fun DSLCommandNode<CommandSourceStack>.visibilityCommands() {
 
                             ctx.source.sendSystemMessage(Component.literal("Made entity ").append(entity.displayName).append(" visible to everyone again."))
                         }
-
-                        entity.setAttached(GameMasterAttachments.ENTITIES_CAN_VIEW, removedSet)
                     }
                 }
             }
