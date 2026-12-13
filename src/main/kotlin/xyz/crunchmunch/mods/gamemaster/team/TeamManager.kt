@@ -15,6 +15,7 @@ import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 import java.util.*
 import kotlin.io.path.*
+import kotlin.math.ceil
 
 open class TeamManager(dataPath: Path) : Collection<Team> {
     private val file = dataPath.resolve("teams.json")
@@ -123,6 +124,21 @@ open class TeamManager(dataPath: Path) : Collection<Team> {
         val team = this.getPlayerTeam(teamPlayer) ?: return
         teamPlayer.transientPoints += points
         TeamEvents.TEAM_PLAYER_POINTS_AWARDED.invoker().onTeamPointsEvent(game, team, teamPlayer, points)
+        TeamEvents.TEAM_UPDATED.invoker().onTeamEvent(team)
+    }
+
+    fun distributePoints(team: Team, points: Int, game: CustomGame<*, *, *>? = null) {
+        val players = team.players.filter { it.mcPlayer != null }
+        var availablePoints = points
+        val maxDistribution = ceil(points.toDouble() / players.size).toInt()
+
+        for (player in players) {
+            val pointsToGive = availablePoints.coerceAtMost(maxDistribution)
+            player.transientPoints += pointsToGive
+            TeamEvents.TEAM_PLAYER_POINTS_AWARDED.invoker().onTeamPointsEvent(game, team, player, points)
+            availablePoints -= pointsToGive
+        }
+
         TeamEvents.TEAM_UPDATED.invoker().onTeamEvent(team)
     }
 
