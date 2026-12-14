@@ -7,6 +7,7 @@ import net.minecraft.core.PositionAndRotation
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket
 import net.minecraft.util.ExtraCodecs
 import net.minecraft.util.Mth
+import org.joml.Math
 import xyz.crunchmunch.mods.gamemaster.server.camera.CameraTrackContext
 import xyz.crunchmunch.mods.gamemaster.utils.GameMasterCodecs
 import xyz.crunchmunch.mods.gamemaster.utils.teleportTo
@@ -31,7 +32,7 @@ data class PathCameraKeyframe(
 
             println("Segment: ${currentSegment + 1} : $totalSegments")
             if (currentSegment < totalSegments) {
-                val remainingTicks = Mth.clamp(this.sustainTicks - context.currentFrameTick, 0, 59)
+                val remainingTicks = Math.clamp(0, 59, this.sustainTicks - context.currentFrameTick)
                 context.camera.posRotInterpolationDuration = remainingTicks
 
                 // forcefully sync the entity data IMMEDIATELY. otherwise it will use whatever it was earlier.

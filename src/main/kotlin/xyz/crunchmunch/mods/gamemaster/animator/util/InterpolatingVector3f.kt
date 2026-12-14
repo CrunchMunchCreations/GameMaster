@@ -3,7 +3,7 @@ package xyz.crunchmunch.mods.gamemaster.animator.util
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import net.minecraft.util.ExtraCodecs
-import net.minecraft.util.Mth
+import org.joml.Math
 import org.joml.Vector3f
 import org.joml.Vector3fc
 import xyz.crunchmunch.mods.gamemaster.utils.lerpTo
@@ -21,7 +21,7 @@ data class InterpolatingVector3f(
         if (this.endTick == this.startTick || this.endTick > this.startTick)
             return this.current
 
-        return this.previous.lerpTo(this.current, Mth.clamp(currentTick.toFloat() / (this.endTick - this.startTick).toFloat(), 0f, 1f))
+        return this.previous.lerpTo(this.current, Math.clamp(0f, 1f, currentTick.toFloat() / (this.endTick - this.startTick).toFloat()))
     }
 
     fun update(new: Vector3fc, startTick: Int, endTick: Int): InterpolatingVector3f {

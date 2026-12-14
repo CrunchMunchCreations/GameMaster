@@ -27,7 +27,7 @@ data class Team(
     val players: MutableList<TeamPlayer>,
 ) {
     // Similar to data attachments, per-team.
-    private val properties: MutableMap<TeamPropertyType<*>, Any?> = mutableMapOf()
+    private val properties: MutableMap<TeamPropertyType<*>, Any> = mutableMapOf()
 
     /**
      * Represents the total amount of points that the entire team has.
@@ -78,29 +78,29 @@ data class Team(
             return this.mcTeamInternal
         }
 
-    fun <T> hasProperty(property: TeamPropertyType<T>): Boolean {
+    fun <T : Any> hasProperty(property: TeamPropertyType<T>): Boolean {
         return this.properties[property] != null
     }
 
-    operator fun <T> get(property: TeamPropertyType<T>): T? {
+    operator fun <T : Any> get(property: TeamPropertyType<T>): T? {
         return this.getProperty(property)
     }
 
-    operator fun <T> set(property: TeamPropertyType<T>, value: T) {
+    operator fun <T : Any> set(property: TeamPropertyType<T>, value: T) {
         this.setProperty(property, value)
     }
 
     @JvmOverloads
-    fun <T> getProperty(property: TeamPropertyType<T>, orElse: T? = property.defaultGetter?.invoke()): T? {
+    fun <T : Any> getProperty(property: TeamPropertyType<T>, orElse: T? = property.defaultGetter?.invoke()): T? {
         return this.properties[property] as? T ?: orElse
     }
 
-    fun <T> getPropertyOrThrow(property: TeamPropertyType<T>): T {
+    fun <T : Any> getPropertyOrThrow(property: TeamPropertyType<T>): T {
         return this.getProperty(property)
             ?: throw IllegalStateException("Could not get property by type ${property.id}!")
     }
 
-    fun <T> setProperty(property: TeamPropertyType<T>, value: T): T? {
+    fun <T : Any> setProperty(property: TeamPropertyType<T>, value: T): T? {
         val oldValue = this.getProperty(property)
         this.properties[property] = value
         return oldValue
@@ -125,7 +125,7 @@ data class Team(
         }
     }
 
-    private fun getSerializableProperties(): Map<TeamPropertyType<*>, Any?> {
+    private fun getSerializableProperties(): Map<TeamPropertyType<*>, Any> {
         return this.properties.filterKeys { it.serializer != null }
     }
 

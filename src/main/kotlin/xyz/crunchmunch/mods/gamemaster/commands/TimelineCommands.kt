@@ -7,22 +7,21 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.withLock
 import net.minecraft.ChatFormatting
 import net.minecraft.commands.CommandSourceStack
-import net.minecraft.commands.arguments.ResourceKeyArgument
+import net.minecraft.commands.arguments.ResourceArgument
 import net.minecraft.network.chat.Component
 import xyz.crunchmunch.mods.gamemaster.GameMasterAttachments
 import xyz.crunchmunch.mods.gamemaster.GameMasterRegistryKeys
 import xyz.crunchmunch.mods.gamemaster.game.timeline.TimelineManager
 import xyz.crunchmunch.mods.gamemaster.game.timeline.keypoints.AwaitGameMasterKeypoint
-import xyz.crunchmunch.mods.gamemaster.utils.DynamicCommandExceptions
 import xyz.crunchmunch.mods.gamemaster.utils.getTimeString
 import xyz.crunchmunch.mods.gamemaster.utils.sendSuccess
 
 fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
     literal("timeline") {
         literal("start") {
-            argument("id", ResourceKeyArgument.key(GameMasterRegistryKeys.TIMELINE)) {
+            argument("id", ResourceArgument.resource(GameMasterRegistryKeys.TIMELINE)) {
                 executesNoResult { ctx ->
-                    val key = ResourceKeyArgument.getRegistryKey(ctx, "id", GameMasterRegistryKeys.TIMELINE, DynamicCommandExceptions.RESOURCE_KEY)
+                    val key = ResourceArgument.getResource(ctx, "id", GameMasterRegistryKeys.TIMELINE).key()
 
                     if (TimelineManager.isActive(key)) {
                         sendFailure(Component.literal("This timeline is already active!"))
@@ -36,9 +35,9 @@ fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
         }
 
         literal("stop") {
-            argument("id", ResourceKeyArgument.key(GameMasterRegistryKeys.TIMELINE)) {
+            argument("id", ResourceArgument.resource(GameMasterRegistryKeys.TIMELINE)) {
                 executesNoResult { ctx ->
-                    val key = ResourceKeyArgument.getRegistryKey(ctx, "id", GameMasterRegistryKeys.TIMELINE, DynamicCommandExceptions.RESOURCE_KEY)
+                    val key = ResourceArgument.getResource(ctx, "id", GameMasterRegistryKeys.TIMELINE).key()
 
                     if (!TimelineManager.isActive(key)) {
                         sendFailure(Component.literal("This timeline is not active!"))
@@ -52,9 +51,9 @@ fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
         }
 
         literal("pause") {
-            argument("id", ResourceKeyArgument.key(GameMasterRegistryKeys.TIMELINE)) {
+            argument("id", ResourceArgument.resource(GameMasterRegistryKeys.TIMELINE)) {
                 executesNoResult { ctx ->
-                    val key = ResourceKeyArgument.getRegistryKey(ctx, "id", GameMasterRegistryKeys.TIMELINE, DynamicCommandExceptions.RESOURCE_KEY)
+                    val key = ResourceArgument.getResource(ctx, "id", GameMasterRegistryKeys.TIMELINE).key()
                     val context = TimelineManager.getContext(key)
 
                     if (context == null) {
@@ -74,9 +73,9 @@ fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
 
         literal("resume") {
             alias("unpause")
-            argument("id", ResourceKeyArgument.key(GameMasterRegistryKeys.TIMELINE)) {
+            argument("id", ResourceArgument.resource(GameMasterRegistryKeys.TIMELINE)) {
                 executesNoResult { ctx ->
-                    val key = ResourceKeyArgument.getRegistryKey(ctx, "id", GameMasterRegistryKeys.TIMELINE, DynamicCommandExceptions.RESOURCE_KEY)
+                    val key = ResourceArgument.getResource(ctx, "id", GameMasterRegistryKeys.TIMELINE).key()
                     val context = TimelineManager.getContext(key)
 
                     if (context == null) {
@@ -95,11 +94,11 @@ fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
         }
 
         literal("info") {
-            argument("id", ResourceKeyArgument.key(GameMasterRegistryKeys.TIMELINE)) {
+            argument("id", ResourceArgument.resource(GameMasterRegistryKeys.TIMELINE)) {
                 executesNoResult { ctx ->
-                    val key = ResourceKeyArgument.getRegistryKey(ctx, "id", GameMasterRegistryKeys.TIMELINE, DynamicCommandExceptions.RESOURCE_KEY)
+                    val timeline = ResourceArgument.getResource(ctx, "id", GameMasterRegistryKeys.TIMELINE)
+                    val key = timeline.key()
                     val context = TimelineManager.getContext(key)
-                    val timeline = registryAccess().getOrThrow(key)
 
                     sendSystemMessage(Component.empty()
                         .append(Component.literal("Timeline: ").withStyle(ChatFormatting.BOLD))
@@ -153,13 +152,13 @@ fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
         }
 
         literal("status") {
-            argument("id", ResourceKeyArgument.key(GameMasterRegistryKeys.TIMELINE)) {
+            argument("id", ResourceArgument.resource(GameMasterRegistryKeys.TIMELINE)) {
                 executesNoResult { ctx ->
-                    val key = ResourceKeyArgument.getRegistryKey(ctx, "id", GameMasterRegistryKeys.TIMELINE, DynamicCommandExceptions.RESOURCE_KEY)
+                    val timeline = ResourceArgument.getResource(ctx, "id", GameMasterRegistryKeys.TIMELINE)
+                    val key = timeline.key()
                     val context = TimelineManager.getContext(key)
 
                     if (context == null) {
-                        val timeline = registryAccess().getOrThrow(key)
                         sendSystemMessage(Component.empty()
                             .append(Component.literal("Timeline: ").withStyle(ChatFormatting.BOLD))
                             .append("${key.identifier()}")
@@ -216,9 +215,9 @@ fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
         literal("proceed") {
             require { isPlayer }
 
-            argument("id", ResourceKeyArgument.key(GameMasterRegistryKeys.TIMELINE)) {
+            argument("id", ResourceArgument.resource(GameMasterRegistryKeys.TIMELINE)) {
                 executesNoResult { ctx ->
-                    val contextKey = ResourceKeyArgument.getRegistryKey(ctx, "id", GameMasterRegistryKeys.TIMELINE, DynamicCommandExceptions.RESOURCE_KEY)
+                    val contextKey = ResourceArgument.getResource(ctx, "id", GameMasterRegistryKeys.TIMELINE).key()
                     val waitingContexts = TimelineManager.findWaitingContexts()
 
                     if (!waitingContexts.contains(contextKey)) {
@@ -252,10 +251,10 @@ fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
         }
 
         literal("skip") {
-            argument("id", ResourceKeyArgument.key(GameMasterRegistryKeys.TIMELINE)) {
+            argument("id", ResourceArgument.resource(GameMasterRegistryKeys.TIMELINE)) {
                 argument("category", StringArgumentType.word()) {
                     suggest {
-                        val key = ResourceKeyArgument.getRegistryKey(it, "id", GameMasterRegistryKeys.TIMELINE, DynamicCommandExceptions.RESOURCE_KEY)
+                        val key = ResourceArgument.getResource(it, "id", GameMasterRegistryKeys.TIMELINE).key()
                         val context = TimelineManager.getContext(key)
 
                         if (context != null) {
@@ -266,7 +265,7 @@ fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
                     }
 
                     executesNoResult {
-                        val key = ResourceKeyArgument.getRegistryKey(it, "id", GameMasterRegistryKeys.TIMELINE, DynamicCommandExceptions.RESOURCE_KEY)
+                        val key = ResourceArgument.getResource(it, "id", GameMasterRegistryKeys.TIMELINE).key()
                         val category = StringArgumentType.getString(it, "category")
                         val context = TimelineManager.getContext(key)
 
@@ -297,10 +296,10 @@ fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
         }
 
         literal("rewind") {
-            argument("id", ResourceKeyArgument.key(GameMasterRegistryKeys.TIMELINE)) {
+            argument("id", ResourceArgument.resource(GameMasterRegistryKeys.TIMELINE)) {
                 argument("category", StringArgumentType.word()) {
                     suggest {
-                        val key = ResourceKeyArgument.getRegistryKey(it, "id", GameMasterRegistryKeys.TIMELINE, DynamicCommandExceptions.RESOURCE_KEY)
+                        val key = ResourceArgument.getResource(it, "id", GameMasterRegistryKeys.TIMELINE).key()
                         val context = TimelineManager.getContext(key)
 
                         if (context != null) {
@@ -311,7 +310,7 @@ fun DSLCommandNode<CommandSourceStack>.timelineCommands() {
                     }
 
                     executesNoResult {
-                        val key = ResourceKeyArgument.getRegistryKey(it, "id", GameMasterRegistryKeys.TIMELINE, DynamicCommandExceptions.RESOURCE_KEY)
+                        val key = ResourceArgument.getResource(it, "id", GameMasterRegistryKeys.TIMELINE).key()
                         val category = StringArgumentType.getString(it, "category")
                         val context = TimelineManager.getContext(key)
 

@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier
  * Represents a property that is attached to teams. May be attached for individual games, or be global attachments.
  */
 @JvmRecord
-data class TeamPropertyType<T>(
+data class TeamPropertyType<T : Any>(
     val id: Identifier,
     val gameId: Identifier? = null,
     val defaultGetter: (() -> T)? = null,
@@ -22,12 +22,12 @@ data class TeamPropertyType<T>(
     }
 
     companion object {
-        val CODEC: Codec<TeamPropertyType<*>> = Identifier.CODEC.comapFlatMap({ findRegistered<Any?>(it) }, TeamPropertyType<*>::id)
+        val CODEC: Codec<TeamPropertyType<*>> = Identifier.CODEC.comapFlatMap({ findRegistered<Any>(it) }, TeamPropertyType<*>::id)
 
         private val registered: MutableMap<Identifier, TeamPropertyType<*>> = mutableMapOf()
 
         @JvmStatic
-        private fun <T> findRegistered(id: Identifier): DataResult<TeamPropertyType<T>> {
+        private fun <T : Any> findRegistered(id: Identifier): DataResult<TeamPropertyType<T>> {
             if (!this.registered.contains(id))
                 return DataResult.error { "Tried to find registered property $id but none was found!" }
 

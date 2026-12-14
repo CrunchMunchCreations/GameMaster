@@ -9,9 +9,9 @@
         "accessors.LivingEntityAccessor",
         "animatable.EntityMixin",
         "devtools.ClientboundResourcePackPushPacketMixin",
+        "devtools.DevUtilMixin",
         "devtools.MobAccessor",
         "devtools.PathMixin",
-        "devtools.SharedConstantsMixin",
         "devtools.debug.CommandsMixin",
         "devtools.debug.ConnectionMixin",
         "dialogs.ServerCommonPacketListenerImplMixin",
@@ -29,7 +29,7 @@
     },
     "client": [
         "devtools.MinecraftMixin",
-        "devtools.debug.HudMixin"
+      "devtools.debug.PlayerTabOverlayMixin"
     ],
     "plugin": "xyz.crunchmunch.mods.gamemaster.GameMasterMixinPlugin"
 }

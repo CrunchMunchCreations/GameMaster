@@ -1,20 +1,20 @@
 [versions]
 # https://fabricmc.net/develop
-fabric-loom = "1.17-SNAPSHOT"
-kotlin = "2.4.20"
+fabric-loom = "1.19-SNAPSHOT"
+kotlin = "2.5.0"
 
-minecraft = "26.3"
+minecraft = "26.4"
 
 # https://fabricmc.net/develop
-fabric-loader = "0.19.5"
-fabric-api = "0.160.6+26.3"
+fabric-loader = "0.20.1"
+fabric-api = "0.166.2+26.4"
 # https://modrinth.com/mod/fabric-language-kotlin/versions
-fabric-kotlin = "1.14.1+kotlin.2.4.20"
+fabric-kotlin = "1.14.4+kotlin.2.5.0"
 
 # https://github.com/Phyrone/brigadier-kotlin
 brigadier-kotlin = "1.4.2"
 
-spectatorapi = "1.0.2+26.3"
+spectatorapi = "1.0.4+26.4"
 
 [libraries]
 minecraft = { module = "com.mojang:minecraft", version.ref = "minecraft" }

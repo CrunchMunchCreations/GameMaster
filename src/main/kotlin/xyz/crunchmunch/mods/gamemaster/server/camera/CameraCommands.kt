@@ -4,13 +4,11 @@ import com.mojang.brigadier.context.CommandContext
 import de.phyrone.brig.wrapper.DSLCommandNode
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.EntityArgument
-import net.minecraft.commands.arguments.ResourceKeyArgument
-import net.minecraft.core.Holder
+import net.minecraft.commands.arguments.ResourceArgument
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.Entity
 import xyz.crunchmunch.mods.gamemaster.GameMasterRegistryKeys
-import xyz.crunchmunch.mods.gamemaster.utils.DynamicCommandExceptions
 
 fun DSLCommandNode<CommandSourceStack>.cameraCommands() {
     literal("camera") {
@@ -29,18 +27,12 @@ fun DSLCommandNode<CommandSourceStack>.cameraCommands() {
             }
 
             fun startCamera(context: CommandContext<CommandSourceStack>, targets: Collection<Entity> = listOf(context.source.entityOrException)): Int {
-                val sceneId = ResourceKeyArgument.getRegistryKey(context, "scene_id", GameMasterRegistryKeys.CAMERA_SCENE, DynamicCommandExceptions.RESOURCE_KEY)
-                val scene = context.source.registryAccess().get(sceneId).map(Holder<CameraScene>::value).orElse(null)
-
-                if (scene == null) {
-                    context.source.sendFailure(Component.literal("No scene exists by ID \"$sceneId\"!"))
-                    return 0
-                }
+                val scene = ResourceArgument.getResource(context, "scene_id", GameMasterRegistryKeys.CAMERA_SCENE).value()
 
                 return startCamera(context, scene, targets)
             }
 
-            argument("scene_id", ResourceKeyArgument.key(GameMasterRegistryKeys.CAMERA_SCENE)) {
+            argument("scene_id", ResourceArgument.resource(GameMasterRegistryKeys.CAMERA_SCENE)) {
                 argument("targets", EntityArgument.entities()) {
                     executes {
                         startCamera(it, EntityArgument.getEntities(it, "targets"))

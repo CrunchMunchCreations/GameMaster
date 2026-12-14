@@ -1,6 +1,6 @@
 package xyz.crunchmunch.mods.gamemaster.team
 
-class TeamBasedPropertyAccess<T>(val property: TeamPropertyType<T>) {
+class TeamBasedPropertyAccess<T : Any>(val property: TeamPropertyType<T>) {
     operator fun get(team: Team): T {
         return team.getPropertyOrThrow(this.property)
     }

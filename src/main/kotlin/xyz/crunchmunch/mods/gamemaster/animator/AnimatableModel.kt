@@ -173,7 +173,7 @@ open class AnimatableModel(
                             val display = this.idToDisplayMapping[id] ?: continue
 
                             infix fun Optional<Vector3fc>.neq(attached: InterpolatingVector3f?): Boolean {
-                                return this.isPresent && (this.orElseThrow() != attached?.current || endTick != attached.endTick)
+                                return this.isPresent && (this.orElseThrow() != attached?.current || endTick != attached?.endTick)
                             }
 
                             val transforms = display.getAttachedOrCreate(AnimatorAttachments.LOCAL_TRANSFORMS)

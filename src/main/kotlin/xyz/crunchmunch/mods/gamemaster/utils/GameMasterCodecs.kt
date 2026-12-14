@@ -145,15 +145,15 @@ object GameMasterCodecs {
     @JvmField val TICKS_AS_SECONDS_STRING_CODEC: Codec<Int> = Codec.STRING.xmap({ (it.toFloat() * 20).toInt() }, { (it.toFloat() / 20f).toString() })
     @JvmField val TICKS_AS_SECONDS_FLOAT_CODEC: Codec<Int> = Codec.FLOAT.xmap({ (it.toFloat() * 20).toInt() }, { (it.toFloat() / 20f) })
 
-    fun <T> Codec<T>.mutableListOf(): Codec<MutableList<T>> {
+    fun <T : Any> Codec<T>.mutableListOf(): Codec<MutableList<T>> {
         return this.listOf().xmap({ it.toMutableList() }, Function.identity())
     }
 
-    fun <T> Codec<T>.setOf(): Codec<Set<T>> {
+    fun <T : Any> Codec<T>.setOf(): Codec<Set<T>> {
         return this.listOf().xmap({ it.toSet() }, { it.toList() })
     }
 
-    fun <K, V> multimap(keyCodec: Codec<K>, elementCodec: Codec<V>): Codec<Multimap<K, V>> {
+    fun <K : Any, V : Any> multimap(keyCodec: Codec<K>, elementCodec: Codec<V>): Codec<Multimap<K, V>> {
         return Codec.unboundedMap(keyCodec, elementCodec.listOf())
             .xmap({ map ->
                 val multimap = HashMultimap.create<K, V>()

@@ -29,7 +29,7 @@ import kotlin.io.path.*
  * @property [id] Represents the ID used for storing the metrics.
  * @property [saveInterval] Represents an interval, in ticks, for when the data should save automatically.
  */
-class MetricManager<T>(
+class MetricManager<T : Any>(
     dataCodec: Codec<T>,
     val defaultData: () -> T,
     val id: Identifier,

@@ -21,7 +21,7 @@ data class MetricData<T>(
     }
 
     companion object {
-        fun <T> makeCodec(dataCodec: Codec<T>): Codec<MetricData<T>> {
+        fun <T : Any> makeCodec(dataCodec: Codec<T>): Codec<MetricData<T>> {
             return RecordCodecBuilder.create { instance ->
                 instance.group(
                     ExtraCodecs.AUTHLIB_GAME_PROFILE

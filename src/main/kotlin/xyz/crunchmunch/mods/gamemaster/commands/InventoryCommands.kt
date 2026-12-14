@@ -4,8 +4,8 @@ import com.mojang.brigadier.arguments.StringArgumentType
 import de.phyrone.brig.wrapper.DSLCommandNode
 import de.phyrone.brig.wrapper.executesNoResult
 import net.minecraft.commands.CommandSourceStack
-import net.minecraft.commands.SharedSuggestionProvider
 import net.minecraft.commands.arguments.EntityArgument
+import net.minecraft.commands.suggestions.SuggestionContext
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import xyz.crunchmunch.mods.gamemaster.players.InventoryManager
@@ -16,7 +16,7 @@ fun DSLCommandNode<CommandSourceStack>.inventoryCommands() {
             argument("player", EntityArgument.player()) {
                 argument("storage", StringArgumentType.string()) {
                     suggest {
-                        SharedSuggestionProvider.suggest(InventoryManager.getStorageKeys(EntityArgument.getPlayer(it, "player").uuid), this)
+                        SuggestionContext.suggest(InventoryManager.getStorageKeys(EntityArgument.getPlayer(it, "player").uuid), this)
                     }
 
                     executesNoResult {

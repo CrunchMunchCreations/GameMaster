@@ -7,7 +7,6 @@ import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.DimensionArgument
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.commands.arguments.ResourceArgument
-import net.minecraft.commands.arguments.ResourceKeyArgument
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
@@ -19,22 +18,16 @@ import net.minecraft.world.level.storage.TagValueInput
 import net.minecraft.world.level.storage.TagValueOutput
 import xyz.crunchmunch.mods.gamemaster.GameMasterRegistryKeys
 import xyz.crunchmunch.mods.gamemaster.game.marker.GameMarkerManager
-import xyz.crunchmunch.mods.gamemaster.utils.DynamicCommandExceptions
 import xyz.crunchmunch.mods.gamemaster.utils.sendSuccess
 
 fun DSLCommandNode<CommandSourceStack>.gameMarkerCommands(buildCtx: CommandBuildContext) {
     literal("markers") {
         literal("count") {
-            argument("type", ResourceKeyArgument.key(GameMasterRegistryKeys.GAME_MARKER_TYPE)) {
+            argument("type", ResourceArgument.resource(GameMasterRegistryKeys.GAME_MARKER_TYPE)) {
                 executes { ctx ->
-                    val typeKey = ResourceKeyArgument.getRegistryKey(ctx, "type", GameMasterRegistryKeys.GAME_MARKER_TYPE, DynamicCommandExceptions.RESOURCE_KEY)
-                    val typeId = typeKey.identifier()
-                    val type = GameMarkerManager.TYPE_REGISTRY.getValue(typeKey)
-
-                    if (type == null) {
-                        sendFailure(Component.literal("No game markers exist by the ID $typeId!"))
-                        return@executes 0
-                    }
+                    val typeHolder = ResourceArgument.getResource(ctx, "type", GameMasterRegistryKeys.GAME_MARKER_TYPE)
+                    val typeId = typeHolder.key().identifier()
+                    val type = typeHolder.value()
 
                     val markers = GameMarkerManager.getMarkersByType(type)
 
@@ -111,16 +104,11 @@ fun DSLCommandNode<CommandSourceStack>.gameMarkerCommands(buildCtx: CommandBuild
         }
 
         literal("list") {
-            argument("type", ResourceKeyArgument.key(GameMasterRegistryKeys.GAME_MARKER_TYPE)) {
+            argument("type", ResourceArgument.resource(GameMasterRegistryKeys.GAME_MARKER_TYPE)) {
                 executes { ctx ->
-                    val typeKey = ResourceKeyArgument.getRegistryKey(ctx, "type", GameMasterRegistryKeys.GAME_MARKER_TYPE, DynamicCommandExceptions.RESOURCE_KEY)
-                    val typeId = typeKey.identifier()
-                    val type = GameMarkerManager.TYPE_REGISTRY.getValue(typeKey)
-
-                    if (type == null) {
-                        sendFailure(Component.literal("No game markers exist by the ID $typeId!"))
-                        return@executes 0
-                    }
+                    val typeHolder = ResourceArgument.getResource(ctx, "type", GameMasterRegistryKeys.GAME_MARKER_TYPE)
+                    val typeId = typeHolder.key().identifier()
+                    val type = typeHolder.value()
 
                     val markers = GameMarkerManager.getMarkersByType(type)
 
@@ -145,7 +133,7 @@ fun DSLCommandNode<CommandSourceStack>.gameMarkerCommands(buildCtx: CommandBuild
 
         literal("swapentity") {
             argument("entities", EntityArgument.entities()) {
-                argument("entity_type", ResourceArgument.resource(buildCtx, Registries.ENTITY_TYPE)) {
+                argument("entity_type", ResourceArgument.resource(Registries.ENTITY_TYPE)) {
                     executesNoResult { ctx ->
                         val entities = EntityArgument.getEntities(ctx, "entities")
                         val entityType = ResourceArgument.getResource(ctx, "entity_type", Registries.ENTITY_TYPE)
@@ -156,10 +144,10 @@ fun DSLCommandNode<CommandSourceStack>.gameMarkerCommands(buildCtx: CommandBuild
 
                             newEntity.snapTo(entity.position())
 
-                            val value = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, ctx.source.registryAccess())
+                            val value = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, ctx.source.level.registryAccess())
                             entity.saveWithoutId(value)
                             entity.remove(Entity.RemovalReason.DISCARDED)
-                            newEntity.load(TagValueInput.create(ProblemReporter.DISCARDING, ctx.source.registryAccess(), value.buildResult()))
+                            newEntity.load(TagValueInput.create(ProblemReporter.DISCARDING, ctx.source.level.registryAccess(), value.buildResult()))
 
                             entity.level().addFreshEntity(newEntity)
                         }

@@ -9,7 +9,7 @@ import de.phyrone.brig.wrapper.executesNoResult
 import net.minecraft.commands.CommandBuildContext
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.EntityArgument
-import net.minecraft.commands.arguments.ResourceKeyArgument
+import net.minecraft.commands.arguments.ResourceArgument
 import net.minecraft.commands.arguments.UuidArgument
 import net.minecraft.commands.arguments.coordinates.RotationArgument
 import net.minecraft.commands.arguments.coordinates.Vec3Argument
@@ -24,19 +24,18 @@ import xyz.crunchmunch.mods.gamemaster.GameMasterRegistryKeys
 import xyz.crunchmunch.mods.gamemaster.animator.AnimatableEntity
 import xyz.crunchmunch.mods.gamemaster.animator.AnimatableEntityType
 import xyz.crunchmunch.mods.gamemaster.animator.AnimatableManager
-import xyz.crunchmunch.mods.gamemaster.utils.DynamicCommandExceptions
 import xyz.crunchmunch.mods.gamemaster.utils.execute
 import xyz.crunchmunch.mods.gamemaster.utils.sendSuccess
 
 fun DSLCommandNode<CommandSourceStack>.animatorCommands(context: CommandBuildContext) {
     literal("animator") {
         literal("create") {
-            argument("model", ResourceKeyArgument.key(GameMasterRegistryKeys.MODEL)) {
-                argument("animations", ResourceKeyArgument.key(GameMasterRegistryKeys.ANIMATION)) {
+            argument("model", ResourceArgument.resource(GameMasterRegistryKeys.MODEL)) {
+                argument("animations", ResourceArgument.resource(GameMasterRegistryKeys.ANIMATION)) {
                     argument("pos", Vec3Argument.vec3(true)) {
                         executesNoResult { ctx ->
-                            val modelHolder = context.lookupOrThrow(AnimatableManager.MODEL_REGISTRY_KEY).getOrThrow(ResourceKeyArgument.getRegistryKey(ctx, "model", GameMasterRegistryKeys.MODEL, DynamicCommandExceptions.RESOURCE_KEY))
-                            val animationsHolder = context.lookupOrThrow(AnimatableManager.ANIMATION_REGISTRY_KEY).getOrThrow(ResourceKeyArgument.getRegistryKey(ctx, "animations", GameMasterRegistryKeys.ANIMATION, DynamicCommandExceptions.RESOURCE_KEY))
+                            val modelHolder = ResourceArgument.getResource(ctx, "model", GameMasterRegistryKeys.MODEL)
+                            val animationsHolder = ResourceArgument.getResource(ctx, "animations", GameMasterRegistryKeys.ANIMATION)
                             val pos = Vec3Argument.getVec3(ctx, "pos")
 
                             val animatable = AnimatableManager.create(modelHolder.value(), animationsHolder.value(), this.level, pos)
@@ -192,11 +191,11 @@ fun DSLCommandNode<CommandSourceStack>.animatorCommands(context: CommandBuildCon
 
         literal("entity") {
             literal("create") {
-                argument("entity_type", ResourceKeyArgument.key(GameMasterRegistryKeys.ANIMATABLE_ENTITY)) {
+                argument("entity_type", ResourceArgument.resource(GameMasterRegistryKeys.ANIMATABLE_ENTITY)) {
                     argument("position", Vec3Argument.vec3(true)) {
                         argument("rotation", RotationArgument.rotation()) {
                             execute {
-                                val entityType = this.source.registryAccess().getOrThrow(ResourceKeyArgument.getRegistryKey(this, "entity_type", GameMasterRegistryKeys.ANIMATABLE_ENTITY, fuck))
+                                val entityType = ResourceArgument.getResource(this, "entity_type", GameMasterRegistryKeys.ANIMATABLE_ENTITY)
                                 val position = Vec3Argument.getVec3(this, "position")
                                 val rotation = RotationArgument.getRotation(this, "rotation").getRotation(this.source)
                                 this.source.spawnAnimatableEntity(entityType.value(), position, rotation)
@@ -204,14 +203,14 @@ fun DSLCommandNode<CommandSourceStack>.animatorCommands(context: CommandBuildCon
                         }
 
                         execute {
-                            val entityType = this.source.registryAccess().getOrThrow(ResourceKeyArgument.getRegistryKey(this, "entity_type", GameMasterRegistryKeys.ANIMATABLE_ENTITY, fuck))
+                            val entityType = ResourceArgument.getResource(this, "entity_type", GameMasterRegistryKeys.ANIMATABLE_ENTITY)
                             val position = Vec3Argument.getVec3(this, "position")
                             this.source.spawnAnimatableEntity(entityType.value(), position, Vec2.ZERO)
                         }
                     }
 
                     execute {
-                        val entityType = this.source.registryAccess().getOrThrow(ResourceKeyArgument.getRegistryKey(this, "entity_type", GameMasterRegistryKeys.ANIMATABLE_ENTITY, fuck))
+                        val entityType = ResourceArgument.getResource(this, "entity_type", GameMasterRegistryKeys.ANIMATABLE_ENTITY)
                         this.source.spawnAnimatableEntity(entityType.value(), this.source.position, Vec2.ZERO)
                     }
                 }
